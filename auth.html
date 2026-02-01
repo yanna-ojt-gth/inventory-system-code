@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventory System | Login</title>
+  <meta name="description" content="Lightweight inventory system login page." />
+  <link rel="stylesheet" href="./styles.css" />
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body class="page">
+  <main class="auth">
+    <section class="card auth-card">
+      <header class="auth-header">
+        <h1 class="title">INVENTORY SYSTEM</h1>
+        <p class="muted">Sign in to continue</p>
+      </header>
+
+      <div class="tabs">
+        <button class="tab is-active" data-tab="login">Login</button>
+        <button class="tab" data-tab="signup">Sign up</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label class="field">
+          <span>Name</span>
+          <input id="loginName" class="input" autocomplete="username" placeholder="Your name" required />
+        </label>
+        <label class="field">
+          <span>ID Number</span>
+          <input id="loginId" class="input" placeholder="e.g. 2024001" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="loginPass" type="password" class="input" autocomplete="current-password" required />
+        </label>
+
+        <button class="btn btn-primary" type="submit">Login</button>
+        <p class="muted small">Demo uses localStorage (not secure). For real use, connect a backend.</p>
+      </form>
+
+      <form id="signupForm" class="form hidden">
+        <label class="field">
+          <span>Name</span>
+          <input id="signupName" class="input" autocomplete="name" placeholder="Your name" required />
+        </label>
+        <label class="field">
+          <span>ID Number</span>
+          <input id="signupId" class="input" placeholder="e.g. 2024001" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="signupPass" type="password" class="input" autocomplete="new-password" required />
+        </label>
+
+        <button class="btn btn-primary" type="submit">Create account</button>
+        <p class="muted small">Your ID Number becomes your barcode.</p>
+      </form>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+  <script>
+    window.InventoryApp.initAuthPage();
+  </script>
+</body>
+</html>

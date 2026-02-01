@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventory System</title>
+  <meta name="description" content="Lightweight inventory management system." />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body class="page">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <div class="brand-title">INVENTORY</div>
+          <div class="brand-sub">Management System</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item is-active" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" data-view="borrowers">Borrowers</button>
+        <button class="nav-item" data-view="employees">Employees</button>
+        <button class="nav-item" data-view="reports">Reports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="avatar" id="userAvatar">U</div>
+          <div class="user-name" id="userName">User</div>
+        </div>
+        <button id="logoutBtn" class="btn" style="width:100%;margin-top:12px;">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Dashboard View -->
+      <section id="view-dashboard" class="view">
+        <div class="topbar">
+          <div>
+            <h1 class="h1">Dashboard</h1>
+            <p class="muted">Overview of your inventory</p>
+          </div>
+          <button id="addToolBtn" class="btn btn-primary">+ Add Tool</button>
+        </div>
+
+        <div class="stats">
+          <div class="card stat hover" id="totalToolsBtn">
+            <div class="stat-kpi" id="totalToolsKpi">0</div>
+            <div class="stat-label">Total Tools</div>
+          </div>
+          <div class="card stat hover" id="damageToolsBtn">
+            <div class="stat-kpi" id="damageToolsKpi">0</div>
+            <div class="stat-label">Damaged</div>
+          </div>
+          <div class="card stat hover" id="calibToolsBtn">
+            <div class="stat-kpi" id="calibToolsKpi">0</div>
+            <div class="stat-label">Calibration Due</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="h2">Top 5 Calibration Due</h2>
+                <p class="muted small">Tools requiring calibration soon</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Tool Number</th>
+                    <th>Name</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="calibTop5Tbody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="h2">Quick Borrow</h2>
+                <p class="muted small">Scan barcodes to borrow tools</p>
+              </div>
+            </div>
+            <form class="form">
+              <label class="field">
+                <span>Tool Barcode</span>
+                <input id="scanTool" class="input" placeholder="Scan tool barcode" />
+              </label>
+              <label class="field">
+                <span>Employee ID</span>
+                <input id="scanEmployee" class="input" placeholder="Enter employee ID" />
+              </label>
+              <label class="field">
+                <span>Remarks</span>
+                <input id="scanRemarks" class="input" placeholder="Optional remarks" />
+              </label>
+              <button type="button" id="scanSubmitBtn" class="btn btn-primary">Borrow Tool</button>
+              <div id="scanMessage" class="notice hidden"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Borrowers View -->
+      <section id="view-borrowers" class="view hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="h1">Borrowers</h1>
+            <p class="muted">Current and past borrow records</p>
+          </div>
+          <div class="search">
+            <input id="borrowerSearch" class="input" placeholder="Search borrowers..." />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Borrower</th>
+                  <th>Tool</th>
+                  <th>Borrow Time</th>
+                  <th>Status</th>
+                  <th>Return Time</th>
+                  <th>Verified By</th>
+                  <th>Remarks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="borrowersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Employees View -->
+      <section id="view-employees" class="view hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="h1">Employees</h1>
+            <p class="muted">Manage employee records</p>
+          </div>
+          <div class="row">
+            <button id="addEmployeeBtn" class="btn btn-primary">+ Add Employee</button>
+            <input id="employeeSearch" class="input" placeholder="Search..." style="width:200px;" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>ID Number</th>
+                  <th>Barcode</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="employeesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="employeeBarcodePreview" style="margin-top:14px;"></div>
+      </section>
+
+      <!-- Reports View -->
+      <section id="view-reports" class="view hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="h1">Reports</h1>
+            <p class="muted">Activity logs and reports</p>
+          </div>
+          <div class="row">
+            <input id="reportSearch" class="input" placeholder="Search reports..." />
+            <button id="downloadFilteredBtn" class="btn">Download CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Borrower</th>
+                  <th>Tool</th>
+                  <th>Borrow Time</th>
+                  <th>Status</th>
+                  <th>Return Time</th>
+                  <th>Verified By</th>
+                  <th>Remarks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Tool Modal -->
+  <div id="addToolModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="addToolModal"></div>
+    <div class="modal-card animate-in">
+      <div class="modal-header">
+        <h2 class="h2">Add New Tool</h2>
+        <button class="icon-btn" data-close="addToolModal">✕</button>
+      </div>
+      <form id="addToolForm" class="form" style="padding:14px;">
+        <label class="field">
+          <span>Tool Name</span>
+          <input id="toolName" class="input" required />
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="toolModel" class="input" />
+        </label>
+        <label class="field">
+          <span>Tool Number</span>
+          <input id="toolNumber" class="input" placeholder="Auto-generated if empty" />
+        </label>
+        <label class="field">
+          <span>Calibration Due Date</span>
+          <input id="toolCalibrateDue" type="date" class="input" />
+        </label>
+        <button type="submit" class="btn btn-primary">Save Tool</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div id="employeeModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="employeeModal"></div>
+    <div class="modal-card animate-in">
+      <div class="modal-header">
+        <h2 class="h2">Add New Employee</h2>
+        <button class="icon-btn" data-close="employeeModal">✕</button>
+      </div>
+      <form id="addEmployeeForm" class="form" style="padding:14px;">
+        <label class="field">
+          <span>Full Name</span>
+          <input id="empName" class="input" required />
+        </label>
+        <label class="field">
+          <span>ID Number (Barcode)</span>
+          <input id="empId" class="input" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="empPass" type="password" class="input" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Save Employee</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Calibrate Tool Modal -->
+  <div id="calibrateModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="calibrateModal"></div>
+    <div class="modal-card animate-in">
+      <div class="modal-header">
+        <h2 class="h2">Calibrate Tool</h2>
+        <button class="icon-btn" data-close="calibrateModal">✕</button>
+      </div>
+      <form id="calibrateForm" class="form" style="padding:14px;">
+        <input type="hidden" id="calibToolId" />
+        <div style="margin-bottom:14px;">
+          <p><strong>Tool:</strong> <span id="calibToolName"></span></p>
+          <p><strong>Current Due Date:</strong> <span id="calibCurrentDue"></span></p>
+        </div>
+        <label class="field">
+          <span>New Calibration Due Date</span>
+          <input id="calibNewDue" type="date" class="input" required />
+        </label>
+        <label class="field">
+          <span>Remarks</span>
+          <textarea id="calibRemarks" class="input" rows="3" placeholder="Calibration notes..."></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Update Calibration</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tool List Modal -->
+  <div id="toolListModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="toolListModal"></div>
+    <div class="modal-card modal-wide animate-in">
+      <div class="modal-header">
+        <h2 class="h2" id="toolListTitle">All Tools</h2>
+        <div class="row">
+          <input id="toolListSearch" class="input" placeholder="Search tools..." style="width:200px;" />
+          <button class="icon-btn" data-close="toolListModal">✕</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="padding:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Tool Number</th>
+              <th>Name</th>
+              <th>Model</th>
+              <th>Calibration Due</th>
+              <th>Status</th>
+              <th>Barcode</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="toolsTbody"></tbody>
+        </table>
+      </div>
+      <div id="barcodeSheet" class="barcode-sheet"></div>
+      <div style="padding:14px;">
+        <button id="printAllBarcodesBtn" class="btn">Print All Barcodes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Import Modal -->
+  <div id="csvModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="csvModal"></div>
+    <div class="modal-card animate-in">
+      <div class="modal-header">
+        <h2 class="h2">Import Tools from CSV</h2>
+        <button class="icon-btn" data-close="csvModal">✕</button>
+      </div>
+      <div style="padding:14px;">
+        <label class="field">
+          <span>CSV File</span>
+          <input id="csvFile" type="file" accept=".csv" class="input" />
+        </label>
+        <p class="muted small">CSV columns: name, model, calibrate_due, tool_number, status</p>
+        <button id="importCsvBtn" class="btn btn-primary">Import</button>
+        <div id="csvBarcodeSheet" class="barcode-sheet"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    window.InventoryApp.initAppPage();
+  </script>
+</body>
+</html>
